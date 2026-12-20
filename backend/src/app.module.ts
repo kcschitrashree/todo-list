@@ -19,7 +19,7 @@ import { AuthModule } from './auth/auth.module';
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: true,
-      graphiql: true,
+      playground: true,
     }),
     TodosModule,
     AuthModule,
