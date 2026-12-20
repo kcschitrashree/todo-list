@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { useState, useEffect } from 'react';
+import { signIn, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { status } = useSession();
   const [isSignUp, setIsSignUp] = useState(false);
 
   const [name, setName] = useState('');
@@ -17,6 +18,21 @@ export default function LoginPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // If already logged in, go straight to /todos
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.replace('/todos');
+    }
+  }, [status, router]);
+
+  if (status === 'loading' || status === 'authenticated') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB] text-sm text-gray-500">
+        Loading...
+      </div>
+    );
+  }
 
   const switchMode = (signUpMode: boolean) => {
     setIsSignUp(signUpMode);
@@ -108,7 +124,7 @@ export default function LoginPage() {
             onClick={() => switchMode(false)}
             className={`rounded-lg py-2 text-sm font-semibold transition ${
               !isSignUp
-                ? 'bg-[#FF6767] text-white shadow-xs'
+                ? 'bg-[#FF6767] text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -119,7 +135,7 @@ export default function LoginPage() {
             onClick={() => switchMode(true)}
             className={`rounded-lg py-2 text-sm font-semibold transition ${
               isSignUp
-                ? 'bg-[#FF6767] text-white shadow-xs'
+                ? 'bg-[#FF6767] text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -143,7 +159,6 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Name Field (Sign Up Only) */}
           {isSignUp && (
             <div>
               <label
@@ -164,7 +179,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Email Field */}
           <div>
             <label
               htmlFor="email"
@@ -183,7 +197,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Password Field */}
           <div>
             <label
               htmlFor="password"
@@ -202,7 +215,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Confirm Password Field (Sign Up Only) */}
           {isSignUp && (
             <div>
               <label
@@ -244,7 +256,6 @@ export default function LoginPage() {
           <div className="h-px flex-1 bg-gray-200" />
         </div>
 
-        {/* Official Multi-Color Google Sign-In Button */}
         <button
           type="button"
           onClick={() => signIn('google', { callbackUrl: '/todos' })}

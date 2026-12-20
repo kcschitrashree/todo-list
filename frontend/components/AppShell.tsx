@@ -13,13 +13,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchText, setSearchText] = useState(searchParams.get('q') || '');
 
-  if (
+    if (
     pathname === '/login' ||
     pathname === '/auth/signin' ||
-    status === 'unauthenticated'
+    status !== 'authenticated'
   ) {
     return <>{children}</>;
   }
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
