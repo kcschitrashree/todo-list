@@ -112,9 +112,10 @@ export default function LoginPage() {
         {/* Brand Header */}
         <div className="mb-6 text-center">
           <span className="text-2xl font-bold tracking-tight">
-            <span className="text-[#FF6767]">Dash</span>
-            <span className="text-gray-900">board</span>
-          </span>
+  <span className="text-[#FF6767]">To-Do</span>
+  <span className="text-gray-900"> App</span>
+</span>
+
         </div>
 
         {/* Mode Switcher Tabs */}

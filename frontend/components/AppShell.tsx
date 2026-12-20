@@ -51,9 +51,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               ☰
             </button>
             <Link href="/todos" className="text-2xl font-bold tracking-tight">
-              <span className="text-[#FF6767]">Dash</span>
-              <span className="text-gray-900">board</span>
+            <span className="text-[#FF6767]">To-Do</span>
+            <span className="text-gray-900"> App</span>
             </Link>
+
           </div>
 
           {/* Search Bar */}

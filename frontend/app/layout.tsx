@@ -6,9 +6,10 @@ import AuthProvider from '@/providers/AuthProvider';
 import AppShell from '@/components/AppShell';
 
 export const metadata: Metadata = {
-  title: 'Dashboard — Todo App',
+  title: 'Todo App',
   description: 'Full-stack Todo App with Next.js 15 & NestJS',
 };
+
 
 export default function RootLayout({
   children,
