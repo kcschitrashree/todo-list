@@ -1,48 +1,46 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { ExpressAdapter } from '@nestjs/platform-express';
+import express, { Request, Response } from 'express';
 import { AppModule } from './app.module';
-import type { Request, Response } from 'express';
 
-let cachedServer: (req: Request, res: Response) => void;
+const server = express();
+let isInitialized = false;
 
-async function bootstrapServer() {
-  const app = await NestFactory.create(AppModule);
+async function bootstrap() {
+  if (!isInitialized) {
+    const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-    }),
-  );
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        transform: true,
+      }),
+    );
 
-  app.enableCors({
-    origin: [
-      'http://localhost:3000',
-      'https://vercel.app',
-      process.env.FRONTEND_URL || '',
-    ].filter(Boolean),
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    credentials: true,
-  });
+    app.enableCors({
+      origin: true,
+      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+      allowedHeaders: 'Content-Type, Accept, Authorization',
+      credentials: true,
+    });
 
-  await app.init();
-  return app.getHttpAdapter().getInstance();
+    await app.init();
+    isInitialized = true;
+  }
+  return server;
 }
 
-// Local development server
 if (!process.env.VERCEL) {
-  bootstrapServer().then((server) => {
+  bootstrap().then((appServer) => {
     const port = process.env.PORT ?? 4000;
-    server.listen(port, () => {
+    appServer.listen(port, () => {
       console.log(`Backend running on http://localhost:${port}`);
     });
   });
 }
 
-// Vercel serverless handler
 export default async function handler(req: Request, res: Response) {
-  if (!cachedServer) {
-    cachedServer = await bootstrapServer();
-  }
-  return cachedServer(req, res);
+  const appServer = await bootstrap();
+  return appServer(req, res);
 }
